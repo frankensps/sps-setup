@@ -23,6 +23,13 @@ puis rouvrez Ubuntu et relancez :     bash ~/sps-setup/installer_wsl.sh"
 
 etape "Vérifications"
 grep -qi microsoft /proc/version || echec "Ce script est prévu pour WSL (Ubuntu sous Windows)."
+if ! grep -q WSL2 /proc/version; then
+  stop "Ubuntu tourne en WSL 1 : systemd et Docker demandent WSL 2. Dans PowerShell (Windows) :
+  wsl -l -v                              (nom exact de la distribution)
+  wsl --set-version <nom> 2              (quelques minutes)
+  wsl --set-default-version 2
+puis rouvrez Ubuntu et relancez :   bash ~/sps-setup/installer_wsl.sh"
+fi
 case "$PWD" in /mnt/*) echec "Lancez-le depuis le dossier Ubuntu (cd ~), pas depuis un disque Windows (/mnt/c…).";; esac
 # shellcheck disable=SC1091
 ok "WSL, $(. /etc/os-release; echo "$PRETTY_NAME")"
