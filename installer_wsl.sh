@@ -28,11 +28,21 @@ case "$PWD" in /mnt/*) echec "Lancez-le depuis le dossier Ubuntu (cd ~), pas dep
 ok "WSL, $(. /etc/os-release; echo "$PRETTY_NAME")"
 
 etape "systemd (nécessaire pour démarrer Docker)"
-if [ "$(ps -p 1 -o comm=)" = systemd ]; then
+if [ -d /run/systemd/system ]; then
   ok "actif"
+elif grep -q '^systemd *= *true' /etc/wsl.conf 2>/dev/null; then
+  # demandé dans wsl.conf mais pas actif : WSL pas redémarré, ou trop ancien pour systemd
+  echo "   /etc/wsl.conf :"; sed 's/^/      /' /etc/wsl.conf
+  stop "systemd est demandé mais pas actif. Dans PowerShell (Windows) :
+  wsl --version        (s'il répond une erreur, WSL est trop ancien)
+  wsl --update
+  wsl --shutdown
+puis attendez une dizaine de secondes, rouvrez Ubuntu et relancez :   bash ~/sps-setup/installer_wsl.sh"
 else
-  if ! grep -q '^systemd *= *true' /etc/wsl.conf 2>/dev/null; then
-    printf '[boot]\nsystemd=true\n' | sudo tee -a /etc/wsl.conf >/dev/null
+  if grep -q '^\[boot\]' /etc/wsl.conf 2>/dev/null; then
+    sudo sed -i '/^\[boot\]/a systemd=true' /etc/wsl.conf
+  else
+    printf '\n[boot]\nsystemd=true\n' | sudo tee -a /etc/wsl.conf >/dev/null
   fi
   redemarrer "systemd vient d'être activé : WSL doit redémarrer."
 fi
