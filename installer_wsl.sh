@@ -4,7 +4,8 @@
 # étape déjà faite est sautée. Deux étapes demandent de redémarrer WSL ; le script le dit et
 # s'arrête, il suffit alors de le relancer.
 #
-#   bash <(curl -fsSL https://raw.githubusercontent.com/frankensps/sps-setup/main/installer_wsl.sh)
+#   cd ~ && git clone https://github.com/frankensps/sps-setup.git
+#   bash ~/sps-setup/installer_wsl.sh
 set -euo pipefail
 
 DOSSIER="$HOME/Documents/SPS"
@@ -17,8 +18,7 @@ echec() { printf '\n\033[1;31m%s\033[0m\n' "$*"; exit 1; }
 redemarrer() {
   stop "$1
 Dans PowerShell (Windows), tapez :   wsl --shutdown
-puis rouvrez Ubuntu et relancez la même commande :
-  bash <(curl -fsSL https://raw.githubusercontent.com/frankensps/sps-setup/main/installer_wsl.sh)"
+puis rouvrez Ubuntu et relancez :     bash ~/sps-setup/installer_wsl.sh"
 }
 
 etape "Vérifications"
